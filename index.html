@@ -5,7 +5,7 @@
 		<!-- Dee web shell (Godot custom_html_shell). Mobile first: no zoom, no pull-to-refresh,
 		     no long-press menu, Vietnamese loading screen with progress in MB. -->
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-		<meta name="theme-color" content="#2b1a10">
+		<meta name="theme-color" content="#0a1120">
 		<meta name="mobile-web-app-capable" content="yes">
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,8 +26,8 @@ html, body {
 }
 
 body {
-	color: #f4e4c1;
-	background-color: #2b1a10;
+	color: #f1f5f9;
+	background-color: #0a1120;
 	overflow: hidden;
 	touch-action: none;
 	-webkit-user-select: none;
@@ -49,7 +49,7 @@ body {
 #status {
 	position: fixed;
 	inset: 0;
-	background-color: #2b1a10;
+	background-color: #0a1120;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -73,21 +73,22 @@ body {
 #status-title {
 	font-size: 28px;
 	letter-spacing: 6px;
+	color: #67e8f9;
 	font-weight: bold;
 }
 
 #status-bar {
 	width: min(70vw, 320px);
 	height: 14px;
-	border: 3px solid #a0703c;
-	background: #3b2416;
+	border: 3px solid #1f5a73;
+	background: #101b33;
 	box-sizing: content-box;
 }
 
 #status-fill {
 	height: 100%;
 	width: 0;
-	background: #7fd18b;
+	background: #22d3ee;
 	transition: width 0.2s linear;
 }
 
@@ -115,13 +116,23 @@ body {
 
 #status-notice {
 	display: none;
-	background-color: #5b3943;
-	border: 2px solid #9b3943;
-	color: #f4e4c1;
+	background-color: #101b33;
+	border: 2px solid #f87171;
+	color: #f1f5f9;
 	line-height: 1.4;
 	padding: 14px;
 	max-width: 340px;
 	font-size: 14px;
+}
+		#status-retry {
+	display: none;
+	padding: 12px 28px;
+	border: 0;
+	border-radius: 8px;
+	background: #22d3ee;
+	color: #0a1120;
+	font: inherit;
+	font-weight: bold;
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -144,11 +155,12 @@ body {
 			<div id="status-text">Đang mở vườn thuốc…</div>
 			<div id="status-tip"></div>
 			<div id="status-notice"></div>
+			<button id="status-retry" type="button">Thử lại</button>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":433888,"index.wasm":18513518},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":435344,"index.wasm":18513518},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -186,9 +198,13 @@ const engine = new Engine(GODOT_CONFIG);
 		} else if (typeof err === 'string') {
 			msg = err;
 		}
-		statusNotice.textContent = 'Không mở được game. Bạn thử tải lại trang, hoặc mở bằng Chrome/Safari bản mới.\n\n' + msg;
+		statusNotice.textContent = 'Không mở được game. Bạn kiểm tra mạng rồi bấm Thử lại, hoặc mở bằng Chrome/Safari bản mới.'
+			+ (msg.startsWith('Trình duyệt') ? '\n\n' + msg : '');
 		statusNotice.style.whiteSpace = 'pre-line';
 		statusNotice.style.display = 'block';
+		const retry = document.getElementById('status-retry');
+		retry.style.display = 'block';
+		retry.onclick = () => location.reload();
 		statusText.textContent = '';
 		document.getElementById('status-bar').style.display = 'none';
 		initializing = false;
